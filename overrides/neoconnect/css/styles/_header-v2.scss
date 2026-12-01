@@ -1,59 +1,203 @@
 // Header v2 (uiOverrides['layout.header'] = 'v2') — neoconnect only.
-// Layers on top of the shared .header rules (scss/layouts/_header.scss),
-// which stay untouched so every other skin/override keeps the v1 look.
+// Layers on top of the shared .header rules (scss/layouts/_header.scss) and the
+// shared header v2 (scss/layouts/_header-v2.scss).
+//
+// Goal: the legacy header is pixel-identical to the React one
+// (@edifice.io/react `PageLayout.Header`, styled by
+// @edifice.io/bootstrap `components/homepage/_header.scss`). Every value below
+// mirrors that file, with the same breakpoints (mobile-large 430px, tablet
+// 768px, desktop-small 1024px) instead of the legacy 800px one. Selectors start
+// with `.header.header-v2` to win over both shared files without relying on
+// import order; `!important` only where those files or Bootstrap utilities
+// (`d-none`) already use it.
 
-.header-v2 .navbar {
+$header-v2-mobile-large: 430px;
+$header-v2-tablet: 768px;
+$header-v2-desktop-small: 1024px;
+
+$header-v2-icon-color: #1c1c73; // --primitive-blue-900
+$header-v2-hover-bg: #f7f7f7; // --primitive-grey-100
+$header-v2-active-bg: #f2f2f2; // --primitive-grey-200
+$header-v2-danger: #dc0404; // --color-support-danger-700
+
+// Navbar: 8px vertical padding, 16px (24px from tablet) horizontal padding,
+// 2px gradient separator. Its height comes from its content: 32px on mobile,
+// 40px from tablet (icon + 4px padding on each side), i.e. 50px / 58px.
+.header.header-v2 .navbar {
+  height: auto;
+  padding: 8px 16px;
   background: $white !important;
-  box-shadow: 0px 4px 20px 0px rgba(0, 0, 0, 0.06);
   border-bottom: 2px solid;
   border-image-slice: 1;
   border-image-source: linear-gradient(67.55deg, #ffc403, #fc94ff);
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.06);
 }
 
-// No logo on mobile — the brand link itself is hidden (not just the image)
-// so the nav-icons row can claim the full header width from the left edge.
-.header-v2 .navbar-brand {
-  display: none;
-}
-
-@media (min-width: 800px) {
-  .header-v2 .navbar-brand {
-    display: inline-block;
-  }
-
-  .header-v2 .navbar-brand .logo {
-    display: inline-block;
-    height: 20px;
-  }
-}
-
-.header-v2 .navbar .navbar-nav {
-  width: 100%;
-  gap: 0.8rem;
+.header.header-v2 .navbar > .container-fluid {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: space-between;
-  margin-right: 0 !important;
+  padding: 0;
 }
 
-@media (min-width: 800px) {
-  .header-v2 .navbar .navbar-nav {
-    width: auto;
-    justify-content: flex-end;
-    margin-right: 0 !important;
-  }
+// Logo: hidden below mobile-large, then 150x30, 240x32 and 300x40 boxes, the
+// image contained and left-aligned in them (same as LogoBeta).
+.header.header-v2 .navbar .navbar-brand {
+  display: none !important;
+  height: auto;
+  padding: 0;
+  margin: 0;
 }
 
-.header-v2 .navbar .nav-link {
-  padding: 8px;
+.header.header-v2 .navbar .navbar-brand .logo {
+  display: inline-block;
+  width: 150px;
+  max-width: 100%;
+  height: 30px !important;
+  margin: 0 !important;
+  object-fit: contain;
+  object-position: left;
+}
+
+// Icons row: full width with spread icons on mobile, right-aligned after.
+.header.header-v2 .navbar .navbar-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  margin: 0 !important;
+}
+
+// Every entry (links and the notification button) is a 4px-padded square
+// around its icon, with the same hover/active background.
+.header.header-v2 .navbar .navbar-nav > .nav-item > .nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: auto;
+  box-sizing: border-box;
+  padding: 4px;
+  margin: 0;
+  color: $header-v2-icon-color;
+  cursor: pointer;
+  border: 0;
   border-radius: 8px;
-  transition: background-color 0.2s ease-in-out;
+  transition: background-color 150ms ease-in-out;
 
-  &:hover {
-    border-bottom: none;
-    background-color: #f7f7f7;
+  &:hover,
+  &:focus-visible {
+    color: $header-v2-icon-color;
+    background-color: $header-v2-hover-bg;
+    border: 0;
   }
 
   &:active {
-    background-color: #f2f2f2;
+    background-color: $header-v2-active-bg;
+  }
+
+  > svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// Avatar entry: round, 4px padding (2px from tablet) around a 24px avatar
+// (36px from tablet).
+.header.header-v2 #header-user-menu > .nav-link {
+  border-radius: 128px; // --primitive-border-radius-pill
+
+  .avatar {
+    --ode-avatar-size: 24px;
+    width: var(--ode-avatar-size);
+    min-width: var(--ode-avatar-size);
+    height: var(--ode-avatar-size);
+    margin: 0;
+    border-radius: 50%;
+
+    > img {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
+// Unread counter (messaging), as HeaderBadge: anchored on the icon's top-right
+// corner, 22px high, no border.
+.header.header-v2 .navbar .nav-link .badge {
+  position: absolute;
+  top: 0;
+  right: auto;
+  left: 21px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-family: Arimo, var(--ode-font-sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  color: $white;
+  text-align: center;
+  white-space: nowrap;
+  background-color: $header-v2-danger !important;
+  border: 0;
+  border-radius: 128px; // --primitive-border-radius-pill
+  pointer-events: none;
+}
+
+@media (min-width: $header-v2-mobile-large) {
+  .header.header-v2 .navbar .navbar-brand {
+    display: flex !important;
+    align-items: center;
+  }
+
+  .header.header-v2 .navbar .navbar-nav {
+    width: auto;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: $header-v2-tablet) {
+  .header.header-v2 .navbar {
+    padding-inline: 24px;
+  }
+
+  .header.header-v2 .navbar .navbar-brand .logo {
+    width: 240px;
+    height: 32px !important;
+  }
+
+  .header.header-v2 .navbar .navbar-nav {
+    gap: 24px;
+  }
+
+  .header.header-v2 .navbar .navbar-nav > .nav-item > .nav-link > svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header.header-v2 #header-user-menu > .nav-link {
+    padding: 2px;
+
+    .avatar {
+      --ode-avatar-size: 36px;
+    }
+  }
+
+  .header.header-v2 .navbar .nav-link .badge {
+    top: -4px;
+    left: 24px;
+  }
+}
+
+@media (min-width: $header-v2-desktop-small) {
+  .header.header-v2 .navbar .navbar-brand .logo {
+    width: 300px;
+    height: 40px !important;
   }
 }
 
@@ -64,56 +208,6 @@
   left: auto;
   right: 0;
   transform: none;
-}
-
-// .dropdown-item has no display override outside of the (irrelevant here)
-// mobile .dropdown-menu context, so it falls back to .nav-link's display:block
-// and its icon's display:block, stacking icon/text on separate lines.
-.header-v2 .popover-body .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-// .nav-link padding is a flat 8px at every breakpoint (see rule above),
-// unlike the shared .header rule it layers on (8px / 16px 8px past 800px),
-// so the badge only needs one top/right pair to sit on the icon's corner —
-// no media query split required here.
-.header-v2 .navbar .nav-link .badge {
-  background-color: #dc0404 !important;
-  border-radius: 50rem;
-  top: 4px;
-  right: 0;
-}
-
-.header-v2 .avatar {
-  --ode-avatar-size: 24px;
-  --ode-avatar-svg-size: 18px;
-}
-
-@media (min-width: 800px) {
-  .header-v2 .avatar {
-    --ode-avatar-size: 32px;
-    --ode-avatar-svg-size: 24px;
-  }
-}
-
-.header-v2 .notification-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border-radius: 8px;
-  background-color: transparent;
-  transition: background-color 0.2s ease-in-out;
-
-  &:hover {
-    background-color: #f7f7f7;
-  }
-
-  &:active {
-    background-color: #f2f2f2;
-  }
 }
 
 .header-v2 .notification-popover {
