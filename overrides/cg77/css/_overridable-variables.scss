@@ -1,2 +1,6 @@
 $primary: #004899;
 $secondary: #00ace9;
+
+// Header v2 bottom border, aligned with the React header (product ent77:
+// $clients-ent77-500 -> $clients-ent77-700 in edifice-frontend-framework).
+$header-v2-border-gradient: linear-gradient(67.55deg, #004a97, #00346b);
