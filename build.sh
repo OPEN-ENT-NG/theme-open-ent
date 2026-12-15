@@ -205,6 +205,29 @@ publishMavenLocal (){
   mvn install:install-file --batch-mode -DgroupId=$MVN_MOD_GROUPID -DartifactId=$FINAL_MODNAME -Dversion=$MVN_MOD_VERSION -Dpackaging=tar.gz -Dfile=${FINAL_MODNAME}.tar.gz
 }
 
+publishNexusNpm () {
+  LOCAL_BRANCH=`echo $GIT_BRANCH | sed -e "s|origin/||g"`
+
+  # publishNPM has usually renamed package.json already: only rewrite the exact
+  # default name, so the override name is never appended twice
+  mv package.json package.json.orig
+  sed "s|\"name\": \"ode-csslib-openent\"|\"name\": \"$FINAL_MODNAME\"|" package.json.orig > package.json
+
+  # nexus-rename.js maps the npmjs name to @edifice.io and aliases entcore-css-lib
+  docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "node nexus-rename.js"
+  local status=$?
+  if [ $status = 0 ];
+  then
+    docker compose run --rm -u "$USER_UID:$GROUP_GID" -e NPM_TOKEN node sh -c "npm publish --ignore-scripts --tag $LOCAL_BRANCH"
+    status=$?
+    # Always give the workspace its npmjs package.json back
+    docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "node nexus-rename.js --restore"
+  fi
+
+  mv package.json.orig package.json
+  return $status
+}
+
 for param in "$@"
 do
   echo "[$param][$OVERRIDE_NAME] Starting..."
@@ -241,6 +264,9 @@ do
       ;;
     publishNPM)
       publishNPM
+      ;;
+    publishNexusNpm)
+      publishNexusNpm
       ;;
     publishNexus)
       publishNexus
